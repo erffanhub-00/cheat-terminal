@@ -20,7 +20,7 @@
 
 ## نصب
 
-باینری سیستم‌عاملت رو از صفحه [Releases](https://github.com/erffanhub-00/cheat-terminal/releases) بگیر (لینوکس، ویندوز، مک)، یا خودت بسازش:
+باینری سیستم‌عاملت رو از صفحه [Releases](https://github.com/erffanhub-00/cheat-terminal/releases) بگیر (لینوکس، ویندوز، مک)، یا خودت بسازش. اگه ریلیز فایل `SHA256SUMS.txt` داشت، قبل از اجرا دانلود رو بررسی کن: توی لینوکس `sha256sum -c SHA256SUMS.txt`، توی مک `shasum -a 256 -c SHA256SUMS.txt`، و توی ویندوز `certutil -hashfile <file> SHA256` و مقدارش رو با لیست مقایسه کن.
 
 ```sh
 git clone https://github.com/erffanhub-00/cheat-terminal.git
@@ -28,7 +28,7 @@ cd cheat-terminal
 go build -o cheat-terminal .
 ```
 
-برای ساختن Go نسخه 1.25 یا جدیدتر لازمه. خود باینری موقع اجرا به هیچ‌چیز دیگه‌ای نیاز نداره: نه CGO، نه فایل کانفیگ، نه شبکه.
+برای ساختن Go نسخه 1.26 یا جدیدتر لازمه. خود باینری موقع اجرا به هیچ‌چیز دیگه‌ای نیاز نداره: نه CGO، نه فایل کانفیگ، نه شبکه.
 
 روی ویندوز فقط روی فایل `.exe` دوبار کلیک کن — پنجره کنسول خودش رو باز می‌کنه و می‌گیره. روی لینوکس و مک از هر ترمینالی اجراش کن.
 
@@ -247,7 +247,6 @@ MIT — فایل [LICENSE](LICENSE) را ببینید.
 ---
 
 ## Me
-
 [![Telegram](https://img.shields.io/badge/Telegram-erffan__hub-blue?style=for-the-badge&logo=telegram)](https://t.me/erffan_hub)
 [![Twitter](https://img.shields.io/badge/Twitter-@Erffanhub__00-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Erffanhub_00)
 [![Gist](https://img.shields.io/badge/Gist-Profile-000000?style=for-the-badge&logo=github)](https://gist.github.com/erffanhub-00)

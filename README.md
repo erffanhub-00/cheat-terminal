@@ -20,7 +20,7 @@ Search your cheat sheets from the terminal. A fast, categorized SQLite database 
 
 ## Install
 
-Download the binary for your OS from the [Releases](https://github.com/erffanhub-00/cheat-terminal/releases) page (Linux, Windows, macOS), or build it yourself:
+Download the binary for your OS from the [Releases](https://github.com/erffanhub-00/cheat-terminal/releases) page (Linux, Windows, macOS), or build it yourself. When a release provides `SHA256SUMS.txt`, verify the download before running it: `sha256sum -c SHA256SUMS.txt` on Linux, `shasum -a 256 -c SHA256SUMS.txt` on macOS, or `certutil -hashfile <file> SHA256` on Windows and compare with the listed value.
 
 ```sh
 git clone https://github.com/erffanhub-00/cheat-terminal.git
@@ -28,7 +28,7 @@ cd cheat-terminal
 go build -o cheat-terminal .
 ```
 
-Requires Go 1.25 or newer to build. The binary needs nothing else at runtime: no CGO, no config files, no network.
+Requires Go 1.26 or newer to build. The binary needs nothing else at runtime: no CGO, no config files, no network.
 
 On Windows, just double-click the `.exe` — it opens its own console window and takes it over. On Linux and macOS, run it from any terminal.
 
@@ -247,7 +247,6 @@ MIT — see [LICENSE](LICENSE).
 ---
 
 ## Me
-
 [![Telegram](https://img.shields.io/badge/Telegram-erffan__hub-blue?style=for-the-badge&logo=telegram)](https://t.me/erffan_hub)
 [![Twitter](https://img.shields.io/badge/Twitter-@Erffanhub__00-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Erffanhub_00)
 [![Gist](https://img.shields.io/badge/Gist-Profile-000000?style=for-the-badge&logo=github)](https://gist.github.com/erffanhub-00)
