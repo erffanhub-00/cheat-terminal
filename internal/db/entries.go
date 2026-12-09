@@ -37,6 +37,7 @@ type SeedEntry struct {
 
 // EnsureCategory returns the id of a category, creating it if needed.
 func (s *Store) EnsureCategory(name, title string) (int64, error) {
+	name, title = SanitizeText(name), SanitizeText(title)
 	if title == "" {
 		title = name
 	}
@@ -51,6 +52,7 @@ func (s *Store) EnsureCategory(name, title string) (int64, error) {
 // AddCategory creates a category. The second return value reports whether
 // it already existed.
 func (s *Store) AddCategory(name, title string) (int64, bool, error) {
+	name, title = SanitizeText(name), SanitizeText(title)
 	var id int64
 	err := s.db.QueryRow(`SELECT id FROM categories WHERE name = ?`, name).Scan(&id)
 	if err == nil {
@@ -86,6 +88,7 @@ func (s *Store) ListCategories() ([]Category, error) {
 		if err := rows.Scan(&c.ID, &c.Name, &c.Title, &c.Count); err != nil {
 			return nil, err
 		}
+		c.Name, c.Title = SanitizeText(c.Name), SanitizeText(c.Title)
 		out = append(out, c)
 	}
 	return out, rows.Err()
@@ -112,11 +115,13 @@ func (s *Store) GetEntry(id int64) (Entry, error) {
 		&e.Description, &e.Tags, &e.Example, &e.Source, &e.Level, &fav,
 		&e.CreatedAt, &e.UpdatedAt)
 	e.Favorite = fav != 0
+	sanitizeEntry(&e)
 	return e, err
 }
 
 // AddEntry inserts a user entry, creating its category if needed.
 func (s *Store) AddEntry(e Entry) (int64, error) {
+	sanitizeEntry(&e)
 	catID, err := s.EnsureCategory(e.Category, e.CategoryTitle)
 	if err != nil {
 		return 0, err
@@ -139,6 +144,7 @@ func (s *Store) AddEntry(e Entry) (int64, error) {
 
 // UpdateEntry updates an entry (any field except id, source and created_at).
 func (s *Store) UpdateEntry(e Entry) error {
+	sanitizeEntry(&e)
 	catID, err := s.EnsureCategory(e.Category, e.CategoryTitle)
 	if err != nil {
 		return err
@@ -178,6 +184,7 @@ func scanEntries(rows *sql.Rows) ([]Entry, error) {
 			return nil, err
 		}
 		e.Favorite = fav != 0
+		sanitizeEntry(&e)
 		out = append(out, e)
 	}
 	return out, rows.Err()
@@ -270,6 +277,7 @@ func (s *Store) ftsEntries(tokens []string, category string, level int) ([]Entry
 			return nil, nil, err
 		}
 		e.Favorite = fav != 0
+		sanitizeEntry(&e)
 		out = append(out, e)
 		ranks[e.ID] = rank
 	}

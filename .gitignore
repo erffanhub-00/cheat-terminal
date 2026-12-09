@@ -5,3 +5,17 @@ cheats.db
 /dist/
 *.test
 .DS_Store
+
+# Secrets / local files
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+id_rsa*
+*.p12
+credentials*.json
+*.log
+.wrangler/

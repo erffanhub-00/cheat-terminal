@@ -107,7 +107,18 @@ func (s *Store) ExportToFile(path, category string) (int, error) {
 		return 0, err
 	}
 	data = append(data, '\n')
-	if err := os.WriteFile(path, data, 0o644); err != nil {
+	if fi, err := os.Lstat(path); err == nil && fi.Mode()&os.ModeSymlink != 0 {
+		return 0, fmt.Errorf("refusing to export through symlink %s", path)
+	}
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return 0, fmt.Errorf("write %s (refusing to overwrite existing file): %w", path, err)
+	}
+	if _, err := f.Write(data); err != nil {
+		f.Close()
+		return 0, fmt.Errorf("write %s: %w", path, err)
+	}
+	if err := f.Close(); err != nil {
 		return 0, fmt.Errorf("write %s: %w", path, err)
 	}
 	return len(seed.Entries), nil
@@ -118,6 +129,9 @@ func (s *Store) ExportToFile(path, category string) (int, error) {
 // without one, each entry goes to the category named in the file
 // (created if needed).
 func (s *Store) ImportFile(path, targetCategory string) (ImportStats, error) {
+	if fi, err := os.Stat(path); err == nil && fi.Size() > maxImportBytes {
+		return ImportStats{}, fmt.Errorf("import file too large: %d bytes (max %d)", fi.Size(), maxImportBytes)
+	}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return ImportStats{}, fmt.Errorf("read %s: %w", path, err)
@@ -133,11 +147,32 @@ func (s *Store) ImportFile(path, targetCategory string) (ImportStats, error) {
 // Missing fields are tolerated: description "", tags "", level 0 (which
 // means "not specified": new entries default to Common and updates leave
 // the level alone). The whole import runs in one transaction.
+const (
+	maxImportBytes   = 10 << 20
+	maxImportEntries = 10000
+	maxFieldRunes    = 10000
+)
+
+func capRunes(s string) string {
+	r := []rune(SanitizeText(s))
+	if len(r) > maxFieldRunes {
+		r = r[:maxFieldRunes]
+	}
+	return string(r)
+}
+
 func (s *Store) ImportBytes(data []byte, targetCategory string) (stats ImportStats, err error) {
+	if len(data) > maxImportBytes {
+		return stats, fmt.Errorf("import data too large: %d bytes (max %d)", len(data), maxImportBytes)
+	}
 	var seed SeedFile
 	if err = json.Unmarshal(data, &seed); err != nil {
 		return stats, fmt.Errorf("parse import data: %w", err)
 	}
+	if len(seed.Entries) > maxImportEntries {
+		return stats, fmt.Errorf("too many entries: %d (max %d)", len(seed.Entries), maxImportEntries)
+	}
+	targetCategory = capRunes(targetCategory)
 	tx, err := s.db.Begin()
 	if err != nil {
 		return stats, err
@@ -150,6 +185,7 @@ func (s *Store) ImportBytes(data []byte, targetCategory string) (stats ImportSta
 	// Titles declared in the file, for categories created on the fly.
 	fileTitles := make(map[string]string, len(seed.Categories))
 	for _, c := range seed.Categories {
+		c.Name, c.Title = capRunes(c.Name), capRunes(c.Title)
 		fileTitles[c.Name] = firstNonEmpty(c.Title, c.Name)
 		if _, err := tx.Exec(`INSERT OR IGNORE INTO categories (name, title) VALUES (?, ?)`,
 			c.Name, fileTitles[c.Name]); err != nil {
@@ -177,7 +213,8 @@ func (s *Store) ImportBytes(data []byte, targetCategory string) (stats ImportSta
 		return id, nil
 	}
 	for _, e := range seed.Entries {
-		cmd := strings.TrimSpace(e.Command)
+		e.Category, e.Title, e.Description, e.Tags, e.Example = capRunes(e.Category), capRunes(e.Title), capRunes(e.Description), capRunes(e.Tags), capRunes(e.Example)
+		cmd := strings.TrimSpace(capRunes(e.Command))
 		if cmd == "" {
 			continue
 		}

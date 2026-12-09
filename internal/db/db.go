@@ -160,6 +160,9 @@ func DefaultPath() string {
 
 // Open creates (or opens) the database at path and applies the schema.
 func Open(path string) (*Store, error) {
+	if fi, err := os.Lstat(path); err == nil && fi.Mode()&os.ModeSymlink != 0 {
+		return nil, fmt.Errorf("refusing to open symlinked database %s", path)
+	}
 	if dir := filepath.Dir(path); dir != "" {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return nil, fmt.Errorf("create database directory: %w", err)
