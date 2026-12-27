@@ -1,3 +1,5 @@
+![Cheat-Terminal](assets/banner-jellykit.svg)
+
 # cheat-terminal
 
 > [فارسی](README_fa.md)
