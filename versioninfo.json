@@ -1,0 +1,35 @@
+{
+  "FixedFileInfo": {
+    "FileVersion": {
+      "Major": 1,
+      "Minor": 5,
+      "Patch": 1,
+      "Build": 0
+    },
+    "ProductVersion": {
+      "Major": 1,
+      "Minor": 5,
+      "Patch": 1,
+      "Build": 0
+    }
+  },
+  "StringFileInfo": {
+    "Comments": "",
+    "CompanyName": "Erfan Hub",
+    "FileDescription": "cheat-terminal \u2014 terminal cheat sheets",
+    "FileVersion": "1.5.1",
+    "InternalName": "cheat-terminal",
+    "LegalCopyright": "",
+    "OriginalFilename": "cheat-terminal.exe",
+    "ProductName": "cheat-terminal",
+    "ProductVersion": "1.5.1"
+  },
+  "VarFileInfo": {
+    "Translation": {
+      "LangID": 1033,
+      "CharsetID": 1200
+    }
+  },
+  "IconPath": "assets/icon.ico",
+  "ManifestPath": ""
+}
